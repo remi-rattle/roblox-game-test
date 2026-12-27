@@ -4,4 +4,6 @@ return table.freeze({
 	VelocidadNormal = 16,
 	VelocidadComprada = 24,
 	ReaparicionMoneda = 10, -- segundos
+	EscalonDesaparece = 0.5, -- segundos después de tocarlo
+	EscalonReaparece = 3, -- segundos después de desaparecer
 })
