@@ -12,11 +12,6 @@ local efecto = Instance.new("RemoteEvent")
 efecto.Name = "Efecto"
 efecto.Parent = carpeta
 
--- Provisional: la compra real se implementa en T4.
-comprarVelocidad.OnServerInvoke = function()
-	return { ok = false, motivo = "no_disponible" }
-end
-
 carpeta.Parent = ReplicatedStorage
 
 return {
