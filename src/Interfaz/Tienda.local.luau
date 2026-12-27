@@ -1,4 +1,4 @@
--- T5: Tienda de Velocidad (solo UI y llamada al RemoteFunction sin argumentos).
+-- T5: Tienda (Velocidad funcional + Salto, Gravity Coil y Dash en Próximamente).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -72,7 +72,7 @@ local ventana = Instance.new("Frame")
 ventana.Name = "VentanaTienda"
 ventana.AnchorPoint = Vector2.new(0.5, 0.5)
 ventana.Position = UDim2.fromScale(0.5, 0.5)
-ventana.Size = UDim2.new(0.82, 0, 0, 230)
+ventana.Size = UDim2.new(0.86, 0, 0.7, 0)
 ventana.BackgroundColor3 = Color3.fromRGB(22, 26, 38)
 ventana.BackgroundTransparency = 0.05
 ventana.BorderSizePixel = 0
@@ -80,8 +80,8 @@ ventana.Visible = false
 ventana.Parent = screenGui
 
 local ventanaConstraint = Instance.new("UISizeConstraint")
-ventanaConstraint.MinSize = Vector2.new(260, 210)
-ventanaConstraint.MaxSize = Vector2.new(340, 250)
+ventanaConstraint.MinSize = Vector2.new(270, 280)
+ventanaConstraint.MaxSize = Vector2.new(380, 390)
 ventanaConstraint.Parent = ventana
 
 local ventanaCorner = Instance.new("UICorner")
@@ -127,58 +127,11 @@ local cerrarCorner = Instance.new("UICorner")
 cerrarCorner.CornerRadius = UDim.new(0, 8)
 cerrarCorner.Parent = botonCerrar
 
--- Tarjeta del artículo Velocidad.
-local articulo = Instance.new("Frame")
-articulo.Name = "ArticuloVelocidad"
-articulo.Position = UDim2.new(0, 16, 0, 54)
-articulo.Size = UDim2.new(1, -32, 0, 72)
-articulo.BackgroundColor3 = Color3.fromRGB(32, 38, 54)
-articulo.BorderSizePixel = 0
-articulo.Parent = ventana
-
-local articuloCorner = Instance.new("UICorner")
-articuloCorner.CornerRadius = UDim.new(0, 10)
-articuloCorner.Parent = articulo
-
-local nombreArticulo = Instance.new("TextLabel")
-nombreArticulo.Name = "Nombre"
-nombreArticulo.Position = UDim2.new(0, 14, 0, 8)
-nombreArticulo.Size = UDim2.new(1, -28, 0, 28)
-nombreArticulo.BackgroundTransparency = 1
-nombreArticulo.Font = Enum.Font.GothamBold
-nombreArticulo.Text = "Velocidad"
-nombreArticulo.TextColor3 = Color3.fromRGB(255, 255, 255)
-nombreArticulo.TextXAlignment = Enum.TextXAlignment.Left
-nombreArticulo.TextScaled = true
-nombreArticulo.Parent = articulo
-
-local nombreConstraint = Instance.new("UITextSizeConstraint")
-nombreConstraint.MinTextSize = 14
-nombreConstraint.MaxTextSize = 22
-nombreConstraint.Parent = nombreArticulo
-
-local precioArticulo = Instance.new("TextLabel")
-precioArticulo.Name = "Precio"
-precioArticulo.Position = UDim2.new(0, 14, 0, 38)
-precioArticulo.Size = UDim2.new(1, -28, 0, 24)
-precioArticulo.BackgroundTransparency = 1
-precioArticulo.Font = Enum.Font.GothamMedium
-precioArticulo.Text = string.format("Precio: %d monedas", Config.PrecioVelocidad)
-precioArticulo.TextColor3 = Color3.fromRGB(255, 225, 115)
-precioArticulo.TextXAlignment = Enum.TextXAlignment.Left
-precioArticulo.TextScaled = true
-precioArticulo.Parent = articulo
-
-local precioConstraint = Instance.new("UITextSizeConstraint")
-precioConstraint.MinTextSize = 12
-precioConstraint.MaxTextSize = 18
-precioConstraint.Parent = precioArticulo
-
 -- Mensaje de respuesta del servidor o error.
 local mensajeLabel = Instance.new("TextLabel")
 mensajeLabel.Name = "Mensaje"
-mensajeLabel.Position = UDim2.new(0, 16, 0, 132)
-mensajeLabel.Size = UDim2.new(1, -32, 0, 28)
+mensajeLabel.Position = UDim2.new(0, 16, 0, 48)
+mensajeLabel.Size = UDim2.new(1, -32, 0, 24)
 mensajeLabel.BackgroundTransparency = 1
 mensajeLabel.Font = Enum.Font.GothamMedium
 mensajeLabel.Text = ""
@@ -188,45 +141,179 @@ mensajeLabel.Parent = ventana
 
 local mensajeConstraint = Instance.new("UITextSizeConstraint")
 mensajeConstraint.MinTextSize = 12
-mensajeConstraint.MaxTextSize = 16
+mensajeConstraint.MaxTextSize = 15
 mensajeConstraint.Parent = mensajeLabel
 
--- Botón Comprar.
-local botonComprar = Instance.new("TextButton")
-botonComprar.Name = "BotonComprar"
-botonComprar.AnchorPoint = Vector2.new(0.5, 1)
-botonComprar.Position = UDim2.new(0.5, 0, 1, -14)
-botonComprar.Size = UDim2.new(1, -32, 0, 48)
-botonComprar.BackgroundColor3 = Color3.fromRGB(46, 175, 95)
-botonComprar.BorderSizePixel = 0
-botonComprar.Font = Enum.Font.GothamBold
-botonComprar.Text = "Comprar"
-botonComprar.TextColor3 = Color3.fromRGB(255, 255, 255)
-botonComprar.TextSize = 20
-botonComprar.Parent = ventana
+-- Lista desplazable de artículos (cómoda en PC y celular).
+local lista = Instance.new("ScrollingFrame")
+lista.Name = "ListaArticulos"
+lista.Position = UDim2.new(0, 14, 0, 76)
+lista.Size = UDim2.new(1, -28, 1, -90)
+lista.BackgroundTransparency = 1
+lista.BorderSizePixel = 0
+lista.ScrollBarThickness = 6
+lista.CanvasSize = UDim2.new(0, 0, 0, 0)
+lista.AutomaticCanvasSize = Enum.AutomaticSize.Y
+lista.Parent = ventana
 
-local comprarCorner = Instance.new("UICorner")
-comprarCorner.CornerRadius = UDim.new(0, 10)
-comprarCorner.Parent = botonComprar
+local listaLayout = Instance.new("UIListLayout")
+listaLayout.FillDirection = Enum.FillDirection.Vertical
+listaLayout.Padding = UDim.new(0, 10)
+listaLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listaLayout.Parent = lista
+
+local listaPadding = Instance.new("UIPadding")
+listaPadding.PaddingRight = UDim.new(0, 8)
+listaPadding.PaddingBottom = UDim.new(0, 4)
+listaPadding.Parent = lista
+
+local function crearTarjetaArticulo(
+	orden: number,
+	nombreClave: string,
+	tituloTexto: string,
+	subtituloTexto: string,
+	colorSubtitulo: Color3,
+	textoBoton: string,
+	activo: boolean
+): TextButton
+	local tarjeta = Instance.new("Frame")
+	tarjeta.Name = nombreClave
+	tarjeta.LayoutOrder = orden
+	tarjeta.Size = UDim2.new(1, 0, 0, 68)
+	tarjeta.BackgroundColor3 = Color3.fromRGB(32, 38, 54)
+	tarjeta.BorderSizePixel = 0
+	tarjeta.Parent = lista
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = tarjeta
+
+	local nombre = Instance.new("TextLabel")
+	nombre.Name = "Nombre"
+	nombre.Position = UDim2.new(0, 12, 0, 8)
+	nombre.Size = UDim2.new(1, -138, 0, 26)
+	nombre.BackgroundTransparency = 1
+	nombre.Font = Enum.Font.GothamBold
+	nombre.Text = tituloTexto
+	nombre.TextColor3 = Color3.fromRGB(255, 255, 255)
+	nombre.TextXAlignment = Enum.TextXAlignment.Left
+	nombre.TextScaled = true
+	nombre.Parent = tarjeta
+
+	local nombreConstraint = Instance.new("UITextSizeConstraint")
+	nombreConstraint.MinTextSize = 13
+	nombreConstraint.MaxTextSize = 19
+	nombreConstraint.Parent = nombre
+
+	local subtitulo = Instance.new("TextLabel")
+	subtitulo.Name = "Subtitulo"
+	subtitulo.Position = UDim2.new(0, 12, 0, 36)
+	subtitulo.Size = UDim2.new(1, -138, 0, 22)
+	subtitulo.BackgroundTransparency = 1
+	subtitulo.Font = Enum.Font.GothamMedium
+	subtitulo.Text = subtituloTexto
+	subtitulo.TextColor3 = colorSubtitulo
+	subtitulo.TextXAlignment = Enum.TextXAlignment.Left
+	subtitulo.TextScaled = true
+	subtitulo.Parent = tarjeta
+
+	local subtituloConstraint = Instance.new("UITextSizeConstraint")
+	subtituloConstraint.MinTextSize = 11
+	subtituloConstraint.MaxTextSize = 15
+	subtituloConstraint.Parent = subtitulo
+
+	local boton = Instance.new("TextButton")
+	boton.Name = "BotonComprar"
+	boton.AnchorPoint = Vector2.new(1, 0.5)
+	boton.Position = UDim2.new(1, -10, 0.5, 0)
+	boton.Size = UDim2.new(0, 114, 0, 42)
+	boton.BackgroundColor3 = if activo then Color3.fromRGB(46, 175, 95) else Color3.fromRGB(70, 76, 92)
+	boton.BorderSizePixel = 0
+	boton.Font = Enum.Font.GothamBold
+	boton.Text = textoBoton
+	boton.TextColor3 = if activo then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(185, 192, 208)
+	boton.TextScaled = true
+	boton.Active = activo
+	boton.AutoButtonColor = activo
+	boton.Parent = tarjeta
+
+	local botonCorner = Instance.new("UICorner")
+	botonCorner.CornerRadius = UDim.new(0, 8)
+	botonCorner.Parent = boton
+
+	local botonPadding = Instance.new("UIPadding")
+	botonPadding.PaddingLeft = UDim.new(0, 6)
+	botonPadding.PaddingRight = UDim.new(0, 6)
+	botonPadding.PaddingTop = UDim.new(0, 4)
+	botonPadding.PaddingBottom = UDim.new(0, 4)
+	botonPadding.Parent = boton
+
+	local botonConstraint = Instance.new("UITextSizeConstraint")
+	botonConstraint.MinTextSize = 11
+	botonConstraint.MaxTextSize = 16
+	botonConstraint.Parent = boton
+
+	return boton
+end
+
+-- Artículo 1: Velocidad (activo, conectado al servidor).
+local botonComprarVelocidad = crearTarjetaArticulo(
+	1,
+	"ArticuloVelocidad",
+	"Velocidad",
+	string.format("Precio: %d monedas", Config.PrecioVelocidad),
+	Color3.fromRGB(255, 225, 115),
+	"Comprar",
+	true
+)
+
+-- Artículos próximos (issues #5, #6 y #7).
+crearTarjetaArticulo(
+	2,
+	"ArticuloSalto",
+	"Salto",
+	"Sube la altura del salto",
+	Color3.fromRGB(175, 188, 210),
+	"Próximamente",
+	false
+)
+crearTarjetaArticulo(
+	3,
+	"ArticuloGravityCoil",
+	"Gravity Coil",
+	"Baja gravedad al equipar",
+	Color3.fromRGB(175, 188, 210),
+	"Próximamente",
+	false
+)
+crearTarjetaArticulo(
+	4,
+	"ArticuloDash",
+	"Dash",
+	"Impulso rápido hacia adelante",
+	Color3.fromRGB(175, 188, 210),
+	"Próximamente",
+	false
+)
 
 local comprando = false
 
 local function actualizarEstadoBoton()
 	if player:GetAttribute("TieneVelocidad") == true then
-		botonComprar.Text = "Comprado"
-		botonComprar.BackgroundColor3 = Color3.fromRGB(70, 115, 90)
-		botonComprar.Active = false
-		botonComprar.AutoButtonColor = false
+		botonComprarVelocidad.Text = "Comprado"
+		botonComprarVelocidad.BackgroundColor3 = Color3.fromRGB(70, 115, 90)
+		botonComprarVelocidad.Active = false
+		botonComprarVelocidad.AutoButtonColor = false
 	elseif comprando then
-		botonComprar.Text = "Comprando..."
-		botonComprar.BackgroundColor3 = Color3.fromRGB(100, 110, 125)
-		botonComprar.Active = false
-		botonComprar.AutoButtonColor = false
+		botonComprarVelocidad.Text = "Comprando..."
+		botonComprarVelocidad.BackgroundColor3 = Color3.fromRGB(100, 110, 125)
+		botonComprarVelocidad.Active = false
+		botonComprarVelocidad.AutoButtonColor = false
 	else
-		botonComprar.Text = "Comprar"
-		botonComprar.BackgroundColor3 = Color3.fromRGB(46, 175, 95)
-		botonComprar.Active = true
-		botonComprar.AutoButtonColor = true
+		botonComprarVelocidad.Text = "Comprar"
+		botonComprarVelocidad.BackgroundColor3 = Color3.fromRGB(46, 175, 95)
+		botonComprarVelocidad.Active = true
+		botonComprarVelocidad.AutoButtonColor = true
 	end
 end
 
@@ -243,7 +330,7 @@ botonCerrar.Activated:Connect(function()
 	ventana.Visible = false
 end)
 
-botonComprar.Activated:Connect(function()
+botonComprarVelocidad.Activated:Connect(function()
 	if comprando or player:GetAttribute("TieneVelocidad") == true then
 		return
 	end
