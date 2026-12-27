@@ -1,4 +1,5 @@
 -- Las piezas de Workspace.Obby.Peligros eliminan al tocarlas.
+-- Excepción: CilindroGiratorio empuja en lugar de eliminar (ver Cilindro.luau).
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -16,7 +17,7 @@ local function alTocar(parte: BasePart)
 end
 
 local function conectar(pieza: Instance)
-	if pieza:IsA("BasePart") then
+	if pieza:IsA("BasePart") and pieza.Name ~= "CilindroGiratorio" then
 		pieza.Touched:Connect(alTocar)
 	end
 end

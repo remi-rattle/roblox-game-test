@@ -6,4 +6,6 @@ return table.freeze({
 	ReaparicionMoneda = 10, -- segundos
 	EscalonDesaparece = 0.5, -- segundos después de tocarlo
 	EscalonReaparece = 3, -- segundos después de desaparecer
+	CilindroVuelta = 4, -- segundos por vuelta
+	CilindroRagdoll = 2, -- segundos en ragdoll tras el golpe
 })
