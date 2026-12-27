@@ -1,4 +1,4 @@
--- T5: Tienda (Velocidad funcional + Salto, Gravity Coil y Dash en Próximamente).
+-- T5 + Issues #5, #6 y #7: Tienda con Velocidad, Salto, Gravity Coil y Dash.
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,12 +11,59 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local Config = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild("Config"))
 local remotos = ReplicatedStorage:WaitForChild("Remotos")
-local comprarVelocidad = remotos:WaitForChild("ComprarVelocidad") :: RemoteFunction
+
+type ArticuloUI = {
+	orden: number,
+	clave: string,
+	nombre: string,
+	precio: number,
+	remoto: RemoteFunction,
+	atributo: string,
+	mensajeComprado: string,
+}
+
+local ARTICULOS: { ArticuloUI } = {
+	{
+		orden = 1,
+		clave = "ArticuloVelocidad",
+		nombre = "Velocidad",
+		precio = Config.PrecioVelocidad,
+		remoto = remotos:WaitForChild("ComprarVelocidad") :: RemoteFunction,
+		atributo = "TieneVelocidad",
+		mensajeComprado = "¡Velocidad comprada!",
+	},
+	{
+		orden = 2,
+		clave = "ArticuloSalto",
+		nombre = "Salto",
+		precio = Config.PrecioSalto,
+		remoto = remotos:WaitForChild("ComprarSalto") :: RemoteFunction,
+		atributo = "TieneSalto",
+		mensajeComprado = "¡Salto mejorado comprado!",
+	},
+	{
+		orden = 3,
+		clave = "ArticuloGravityCoil",
+		nombre = "Gravity Coil",
+		precio = Config.PrecioGravityCoil,
+		remoto = remotos:WaitForChild("ComprarGravityCoil") :: RemoteFunction,
+		atributo = "TieneGravityCoil",
+		mensajeComprado = "¡Gravity Coil en tu mochila!",
+	},
+	{
+		orden = 4,
+		clave = "ArticuloDash",
+		nombre = "Dash",
+		precio = Config.PrecioDash,
+		remoto = remotos:WaitForChild("ComprarDash") :: RemoteFunction,
+		atributo = "TieneDash",
+		mensajeComprado = "¡Dash comprado! Usa Q/Shift o el botón Dash.",
+	},
+}
 
 local MENSAJES_MOTIVO = {
-	comprado = { texto = "¡Velocidad comprada!", color = Color3.fromRGB(115, 235, 145) },
 	sin_monedas = { texto = "No tienes suficientes monedas.", color = Color3.fromRGB(255, 200, 90) },
-	ya_comprado = { texto = "Ya compraste la velocidad.", color = Color3.fromRGB(130, 210, 255) },
+	ya_comprado = { texto = "Ya compraste este artículo.", color = Color3.fromRGB(130, 210, 255) },
 	no_disponible = { texto = "La tienda no está disponible ahora.", color = Color3.fromRGB(255, 120, 120) },
 }
 
@@ -74,7 +121,7 @@ local ventana = Instance.new("Frame")
 ventana.Name = "VentanaTienda"
 ventana.AnchorPoint = Vector2.new(0.5, 0.5)
 ventana.Position = UDim2.fromScale(0.5, 0.5)
-ventana.Size = UDim2.new(0.86, 0, 0.7, 0)
+ventana.Size = UDim2.new(0.86, 0, 0.72, 0)
 ventana.BackgroundColor3 = Color3.fromRGB(22, 26, 38)
 ventana.BackgroundTransparency = 0.05
 ventana.BorderSizePixel = 0
@@ -83,7 +130,7 @@ ventana.Parent = screenGui
 
 local ventanaConstraint = Instance.new("UISizeConstraint")
 ventanaConstraint.MinSize = Vector2.new(270, 280)
-ventanaConstraint.MaxSize = Vector2.new(380, 390)
+ventanaConstraint.MaxSize = Vector2.new(380, 395)
 ventanaConstraint.Parent = ventana
 
 local ventanaCorner = Instance.new("UICorner")
@@ -169,18 +216,35 @@ listaPadding.PaddingRight = UDim.new(0, 8)
 listaPadding.PaddingBottom = UDim.new(0, 4)
 listaPadding.Parent = lista
 
-local function crearTarjetaArticulo(
-	orden: number,
-	nombreClave: string,
-	tituloTexto: string,
-	subtituloTexto: string,
-	colorSubtitulo: Color3,
-	textoBoton: string,
-	activo: boolean
-): TextButton
+local function mostrarMensaje(texto: string, color: Color3)
+	mensajeLabel.Text = texto
+	mensajeLabel.TextColor3 = color
+end
+
+local function efectoSinMonedas()
+	local sonido = Instance.new("Sound")
+	sonido.Name = "SonidoSinMonedas"
+	sonido.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+	sonido.PlaybackSpeed = 0.55
+	sonido.Volume = 0.55
+	sonido.Parent = SoundService
+	sonido:Play()
+	Debris:AddItem(sonido, 2)
+
+	local posBase = UDim2.fromScale(0.5, 0.5)
+	task.spawn(function()
+		for _, dx in ipairs({ -8, 8, -5, 5, 0 }) do
+			ventana.Position = UDim2.new(0.5, dx, 0.5, 0)
+			task.wait(0.035)
+		end
+		ventana.Position = posBase
+	end)
+end
+
+local function crearTarjeta(articulo: ArticuloUI)
 	local tarjeta = Instance.new("Frame")
-	tarjeta.Name = nombreClave
-	tarjeta.LayoutOrder = orden
+	tarjeta.Name = articulo.clave
+	tarjeta.LayoutOrder = articulo.orden
 	tarjeta.Size = UDim2.new(1, 0, 0, 68)
 	tarjeta.BackgroundColor3 = Color3.fromRGB(32, 38, 54)
 	tarjeta.BorderSizePixel = 0
@@ -196,7 +260,7 @@ local function crearTarjetaArticulo(
 	nombre.Size = UDim2.new(1, -138, 0, 26)
 	nombre.BackgroundTransparency = 1
 	nombre.Font = Enum.Font.GothamBold
-	nombre.Text = tituloTexto
+	nombre.Text = articulo.nombre
 	nombre.TextColor3 = Color3.fromRGB(255, 255, 255)
 	nombre.TextXAlignment = Enum.TextXAlignment.Left
 	nombre.TextScaled = true
@@ -207,36 +271,34 @@ local function crearTarjetaArticulo(
 	nombreConstraint.MaxTextSize = 19
 	nombreConstraint.Parent = nombre
 
-	local subtitulo = Instance.new("TextLabel")
-	subtitulo.Name = "Subtitulo"
-	subtitulo.Position = UDim2.new(0, 12, 0, 36)
-	subtitulo.Size = UDim2.new(1, -138, 0, 22)
-	subtitulo.BackgroundTransparency = 1
-	subtitulo.Font = Enum.Font.GothamMedium
-	subtitulo.Text = subtituloTexto
-	subtitulo.TextColor3 = colorSubtitulo
-	subtitulo.TextXAlignment = Enum.TextXAlignment.Left
-	subtitulo.TextScaled = true
-	subtitulo.Parent = tarjeta
+	local precio = Instance.new("TextLabel")
+	precio.Name = "Precio"
+	precio.Position = UDim2.new(0, 12, 0, 36)
+	precio.Size = UDim2.new(1, -138, 0, 22)
+	precio.BackgroundTransparency = 1
+	precio.Font = Enum.Font.GothamMedium
+	precio.Text = string.format("Precio: %d monedas", articulo.precio)
+	precio.TextColor3 = Color3.fromRGB(255, 225, 115)
+	precio.TextXAlignment = Enum.TextXAlignment.Left
+	precio.TextScaled = true
+	precio.Parent = tarjeta
 
-	local subtituloConstraint = Instance.new("UITextSizeConstraint")
-	subtituloConstraint.MinTextSize = 11
-	subtituloConstraint.MaxTextSize = 15
-	subtituloConstraint.Parent = subtitulo
+	local precioConstraint = Instance.new("UITextSizeConstraint")
+	precioConstraint.MinTextSize = 11
+	precioConstraint.MaxTextSize = 15
+	precioConstraint.Parent = precio
 
 	local boton = Instance.new("TextButton")
 	boton.Name = "BotonComprar"
 	boton.AnchorPoint = Vector2.new(1, 0.5)
 	boton.Position = UDim2.new(1, -10, 0.5, 0)
 	boton.Size = UDim2.new(0, 114, 0, 42)
-	boton.BackgroundColor3 = if activo then Color3.fromRGB(46, 175, 95) else Color3.fromRGB(70, 76, 92)
+	boton.BackgroundColor3 = Color3.fromRGB(46, 175, 95)
 	boton.BorderSizePixel = 0
 	boton.Font = Enum.Font.GothamBold
-	boton.Text = textoBoton
-	boton.TextColor3 = if activo then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(185, 192, 208)
+	boton.Text = "Comprar"
+	boton.TextColor3 = Color3.fromRGB(255, 255, 255)
 	boton.TextScaled = true
-	boton.Active = activo
-	boton.AutoButtonColor = activo
 	boton.Parent = tarjeta
 
 	local botonCorner = Instance.new("UICorner")
@@ -255,94 +317,70 @@ local function crearTarjetaArticulo(
 	botonConstraint.MaxTextSize = 16
 	botonConstraint.Parent = boton
 
-	return boton
-end
+	local comprando = false
 
--- Artículo 1: Velocidad (activo, conectado al servidor).
-local botonComprarVelocidad = crearTarjetaArticulo(
-	1,
-	"ArticuloVelocidad",
-	"Velocidad",
-	string.format("Precio: %d monedas", Config.PrecioVelocidad),
-	Color3.fromRGB(255, 225, 115),
-	"Comprar",
-	true
-)
-
--- Artículos próximos (issues #5, #6 y #7).
-crearTarjetaArticulo(
-	2,
-	"ArticuloSalto",
-	"Salto",
-	"Sube la altura del salto",
-	Color3.fromRGB(175, 188, 210),
-	"Próximamente",
-	false
-)
-crearTarjetaArticulo(
-	3,
-	"ArticuloGravityCoil",
-	"Gravity Coil",
-	"Baja gravedad al equipar",
-	Color3.fromRGB(175, 188, 210),
-	"Próximamente",
-	false
-)
-crearTarjetaArticulo(
-	4,
-	"ArticuloDash",
-	"Dash",
-	"Impulso rápido hacia adelante",
-	Color3.fromRGB(175, 188, 210),
-	"Próximamente",
-	false
-)
-
-local comprando = false
-
-local function actualizarEstadoBoton()
-	if player:GetAttribute("TieneVelocidad") == true then
-		botonComprarVelocidad.Text = "Comprado"
-		botonComprarVelocidad.BackgroundColor3 = Color3.fromRGB(70, 115, 90)
-		botonComprarVelocidad.Active = false
-		botonComprarVelocidad.AutoButtonColor = false
-	elseif comprando then
-		botonComprarVelocidad.Text = "Comprando..."
-		botonComprarVelocidad.BackgroundColor3 = Color3.fromRGB(100, 110, 125)
-		botonComprarVelocidad.Active = false
-		botonComprarVelocidad.AutoButtonColor = false
-	else
-		botonComprarVelocidad.Text = "Comprar"
-		botonComprarVelocidad.BackgroundColor3 = Color3.fromRGB(46, 175, 95)
-		botonComprarVelocidad.Active = true
-		botonComprarVelocidad.AutoButtonColor = true
-	end
-end
-
-local function mostrarMensaje(texto: string, color: Color3)
-	mensajeLabel.Text = texto
-	mensajeLabel.TextColor3 = color
-end
-
-local function efectoSinMonedas()
-	local sonido = Instance.new("Sound")
-	sonido.Name = "SonidoSinMonedas"
-	sonido.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	sonido.PlaybackSpeed = 0.55
-	sonido.Volume = 0.55
-	sonido.Parent = SoundService
-	sonido:Play()
-	Debris:AddItem(sonido, 2)
-
-	-- Pequeña sacudida visual en la ventana para reforzar el aviso.
-	local posBase = UDim2.fromScale(0.5, 0.5)
-	task.spawn(function()
-		for _, dx in ipairs({ -8, 8, -5, 5, 0 }) do
-			ventana.Position = UDim2.new(0.5, dx, 0.5, 0)
-			task.wait(0.035)
+	local function actualizarBoton()
+		if player:GetAttribute(articulo.atributo) == true then
+			boton.Text = "Comprado"
+			boton.BackgroundColor3 = Color3.fromRGB(70, 115, 90)
+			boton.Active = false
+			boton.AutoButtonColor = false
+		elseif comprando then
+			boton.Text = "Comprando..."
+			boton.BackgroundColor3 = Color3.fromRGB(100, 110, 125)
+			boton.Active = false
+			boton.AutoButtonColor = false
+		else
+			boton.Text = "Comprar"
+			boton.BackgroundColor3 = Color3.fromRGB(46, 175, 95)
+			boton.Active = true
+			boton.AutoButtonColor = true
 		end
-		ventana.Position = posBase
+	end
+
+	boton.Activated:Connect(function()
+		if comprando or player:GetAttribute(articulo.atributo) == true then
+			return
+		end
+
+		comprando = true
+		mostrarMensaje("Procesando compra...", Color3.fromRGB(200, 215, 235))
+		actualizarBoton()
+
+		local exito, respuesta = pcall(function()
+			return articulo.remoto:InvokeServer()
+		end)
+
+		comprando = false
+
+		if not exito then
+			mostrarMensaje("No se pudo conectar con la tienda. Intenta de nuevo.", Color3.fromRGB(255, 120, 120))
+			actualizarBoton()
+			return
+		end
+
+		local motivo = if type(respuesta) == "table" then respuesta.motivo else nil
+		if motivo == "comprado" then
+			mostrarMensaje(articulo.mensajeComprado, Color3.fromRGB(115, 235, 145))
+		elseif type(motivo) == "string" and MENSAJES_MOTIVO[motivo] then
+			local info = MENSAJES_MOTIVO[motivo]
+			mostrarMensaje(info.texto, info.color)
+			if motivo == "sin_monedas" then
+				efectoSinMonedas()
+			end
+		else
+			mostrarMensaje("Respuesta inesperada del servidor.", Color3.fromRGB(255, 120, 120))
+		end
+
+		actualizarBoton()
 	end)
+
+	player:GetAttributeChangedSignal(articulo.atributo):Connect(actualizarBoton)
+	actualizarBoton()
+end
+
+for _, articulo in ARTICULOS do
+	crearTarjeta(articulo)
 end
 
 botonTienda.Activated:Connect(function()
@@ -352,42 +390,3 @@ end)
 botonCerrar.Activated:Connect(function()
 	ventana.Visible = false
 end)
-
-botonComprarVelocidad.Activated:Connect(function()
-	if comprando or player:GetAttribute("TieneVelocidad") == true then
-		return
-	end
-
-	comprando = true
-	mostrarMensaje("Procesando compra...", Color3.fromRGB(200, 215, 235))
-	actualizarEstadoBoton()
-
-	local exito, respuesta = pcall(function()
-		return comprarVelocidad:InvokeServer()
-	end)
-
-	comprando = false
-
-	if not exito then
-		mostrarMensaje("No se pudo conectar con la tienda. Intenta de nuevo.", Color3.fromRGB(255, 120, 120))
-		actualizarEstadoBoton()
-		return
-	end
-
-	local motivo = if type(respuesta) == "table" then respuesta.motivo else nil
-	local info = if type(motivo) == "string" then MENSAJES_MOTIVO[motivo] else nil
-
-	if info then
-		mostrarMensaje(info.texto, info.color)
-		if motivo == "sin_monedas" then
-			efectoSinMonedas()
-		end
-	else
-		mostrarMensaje("Respuesta inesperada del servidor.", Color3.fromRGB(255, 120, 120))
-	end
-
-	actualizarEstadoBoton()
-end)
-
-player:GetAttributeChangedSignal("TieneVelocidad"):Connect(actualizarEstadoBoton)
-actualizarEstadoBoton()
