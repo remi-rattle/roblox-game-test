@@ -26,12 +26,13 @@ Este archivo es la única fuente de reglas. `CLAUDE.md` (Claude Code) y `AGENTS.
 
 | Carpeta en Studio | Carpeta en el repositorio | Dueño |
 |---|---|---|
-| StarterPlayer/StarterPlayerScripts/Interfaz | src/cliente/interfaz | Compu 1 |
-| StarterPlayer/StarterPlayerScripts/Efectos | src/cliente/efectos | Compu 1 |
-| ServerScriptService/Juego | src/servidor | Compu 2 |
-| ReplicatedStorage/Compartido | src/compartido | Compu 2 |
+| StarterPlayer/StarterPlayerScripts/Interfaz | src/Interfaz | Compu 1 |
+| StarterPlayer/StarterPlayerScripts/Efectos | src/Efectos | Compu 1 |
+| ServerScriptService/Juego | src/Juego | Compu 2 |
+| ReplicatedStorage/Compartido | src/Compartido | Compu 2 |
 
 - Script Sync se activa solo en la compu dueña de la carpeta.
+- Al activar Script Sync se elige siempre la carpeta `src` del repositorio. Studio crea adentro la subcarpeta con el nombre de la carpeta sincronizada.
 - Nadie edita carpetas ajenas. Si hace falta un cambio, se pide en una tarea.
 - Los scripts se editan en los archivos, nunca directamente en Studio ni por MCP.
 - MCP se usa para objetos, interfaz visual, playtests, consola y capturas.

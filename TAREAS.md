@@ -28,7 +28,7 @@ Santi hace primero los tramos 1 a 3, porque el 4 empieza donde termina el 3.
 ## T1 Checkpoints (Santi, Claude Code)
 
 ```
-Lee REGLAS.md. Implementa T1 en src/servidor y src/compartido. Dame un plan corto antes de editar.
+Lee REGLAS.md. Implementa T1 en src/Juego y src/Compartido. Dame un plan corto antes de editar.
 - Crea Config.luau: precio 10, velocidad normal 16, velocidad comprada 24, reaparición de moneda 10 segundos.
 - Crea al iniciar la carpeta Remotos con ComprarVelocidad y Efecto. Por ahora ComprarVelocidad responde { ok = false, motivo = "no_disponible" }.
 - Crea leaderstats con Monedas y Tramo en 0 para cada jugador, incluidos los que ya estaban conectados.
@@ -42,7 +42,7 @@ Listo cuando, en playtest: avanzar suma tramo, caer regresa al último, saltarse
 ## T2 Monedas (Santi, Claude Code)
 
 ```
-Lee REGLAS.md. Implementa T2 en src/servidor. Dame un plan corto antes de editar.
+Lee REGLAS.md. Implementa T2 en src/Juego. Dame un plan corto antes de editar.
 - Tocar una moneda suma 1 a Monedas, una sola vez aunque la toquen varias partes del cuerpo.
 - La moneda desaparece para todos y vuelve según el tiempo de Config.
 - Manda Efecto "moneda" con la posición, solo a quien la tomó.
@@ -52,7 +52,7 @@ Listo cuando, en playtest: cada toque suma exactamente 1, la moneda reaparece y 
 ## T3 Contador (Jose Luis, Antigravity)
 
 ```
-Lee REGLAS.md. Implementa T3 en src/cliente/interfaz con un LocalScript (.local.luau). Dame un plan corto antes de editar.
+Lee REGLAS.md. Implementa T3 en src/Interfaz con un LocalScript (.local.luau). Dame un plan corto antes de editar.
 - Crea por código un ScreenGui con ResetOnSpawn apagado que muestre Monedas y Tramo (por ejemplo, 2/5).
 - Lee player.leaderstats y se actualiza cuando cambian los valores. No calcula ni modifica nada.
 - Se lee bien en celular y no tapa los controles ni el menú de Roblox.
@@ -62,7 +62,7 @@ Listo cuando, en playtest: cambia al tomar una moneda, sigue ahí después de mo
 ## T4 Compra (Santi, Claude Code)
 
 ```
-Lee REGLAS.md. Implementa T4 en src/servidor. Dame un plan corto antes de editar.
+Lee REGLAS.md. Implementa T4 en src/Juego. Dame un plan corto antes de editar.
 - ComprarVelocidad ignora cualquier dato que mande el cliente y usa el precio de Config.
 - Revisa si ya la tiene y si le alcanza. Descuenta, pone TieneVelocidad en true y cambia la velocidad.
 - La velocidad se mantiene al reaparecer.
@@ -74,7 +74,7 @@ Listo cuando pruebes los tres casos: sin monedas, compra correcta y ya comprado,
 ## T5 Tienda (Jose Luis, Antigravity)
 
 ```
-Lee REGLAS.md. Implementa T5 en src/cliente/interfaz con un LocalScript (.local.luau). Dame un plan corto antes de editar.
+Lee REGLAS.md. Implementa T5 en src/Interfaz con un LocalScript (.local.luau). Dame un plan corto antes de editar.
 - Botón que abre y cierra una ventana con el artículo Velocidad y su precio, leído de Config.
 - El botón Comprar llama a ComprarVelocidad sin argumentos y se bloquea mientras espera respuesta.
 - Muestra un mensaje claro para cada motivo del contrato. Si la llamada falla, avisa y desbloquea el botón.
@@ -85,7 +85,7 @@ Listo cuando, en playtest: funcionan los casos sin monedas, comprado y ya compra
 ## T6 Efectos (Jose Luis, Antigravity)
 
 ```
-Lee REGLAS.md. Implementa T6 en src/cliente/efectos con un LocalScript (.local.luau). Dame un plan corto antes de editar.
+Lee REGLAS.md. Implementa T6 en src/Efectos con un LocalScript (.local.luau). Dame un plan corto antes de editar.
 - Escucha Efecto y reproduce un sonido corto y un efecto visual simple para moneda, checkpoint, compra y meta.
 - En meta, muestra un mensaje de felicitación por unos segundos.
 - Los efectos se limpian solos. No insertes modelos que traigan scripts.
