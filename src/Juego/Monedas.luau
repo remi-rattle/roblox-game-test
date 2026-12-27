@@ -1,4 +1,5 @@
 -- Monedas de Workspace.Obby.Monedas: suman 1, se ocultan y reaparecen.
+-- El saldo vuelve a 0 cuando el jugador muere.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -53,11 +54,38 @@ local function conectar(moneda: Instance)
 	end)
 end
 
+local function reiniciarAlMorir(jugador: Player, personaje: Model)
+	local humanoide = personaje:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not humanoide then
+		return
+	end
+	humanoide.Died:Once(function()
+		local saldo = obtenerSaldo(jugador)
+		if saldo then
+			saldo.Value = 0
+		end
+	end)
+end
+
+local function prepararJugador(jugador: Player)
+	jugador.CharacterAdded:Connect(function(personaje)
+		reiniciarAlMorir(jugador, personaje)
+	end)
+	if jugador.Character then
+		task.spawn(reiniciarAlMorir, jugador, jugador.Character)
+	end
+end
+
 function Monedas.iniciar()
 	local carpeta = Workspace:WaitForChild("Obby"):WaitForChild("Monedas")
 	carpeta.ChildAdded:Connect(conectar)
 	for _, moneda in carpeta:GetChildren() do
 		conectar(moneda)
+	end
+
+	Players.PlayerAdded:Connect(prepararJugador)
+	for _, jugador in Players:GetPlayers() do
+		prepararJugador(jugador)
 	end
 end
 
