@@ -1,6 +1,8 @@
 -- T5: Tienda (Velocidad funcional + Salto, Gravity Coil y Dash en Próximamente).
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 
 local GUI_NAME = "TiendaGui"
 
@@ -322,6 +324,27 @@ local function mostrarMensaje(texto: string, color: Color3)
 	mensajeLabel.TextColor3 = color
 end
 
+local function efectoSinMonedas()
+	local sonido = Instance.new("Sound")
+	sonido.Name = "SonidoSinMonedas"
+	sonido.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+	sonido.PlaybackSpeed = 0.55
+	sonido.Volume = 0.55
+	sonido.Parent = SoundService
+	sonido:Play()
+	Debris:AddItem(sonido, 2)
+
+	-- Pequeña sacudida visual en la ventana para reforzar el aviso.
+	local posBase = UDim2.fromScale(0.5, 0.5)
+	task.spawn(function()
+		for _, dx in ipairs({ -8, 8, -5, 5, 0 }) do
+			ventana.Position = UDim2.new(0.5, dx, 0.5, 0)
+			task.wait(0.035)
+		end
+		ventana.Position = posBase
+	end)
+end
+
 botonTienda.Activated:Connect(function()
 	ventana.Visible = not ventana.Visible
 end)
@@ -356,6 +379,9 @@ botonComprarVelocidad.Activated:Connect(function()
 
 	if info then
 		mostrarMensaje(info.texto, info.color)
+		if motivo == "sin_monedas" then
+			efectoSinMonedas()
+		end
 	else
 		mostrarMensaje("Respuesta inesperada del servidor.", Color3.fromRGB(255, 120, 120))
 	end
