@@ -4,17 +4,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local carpeta = Instance.new("Folder")
 carpeta.Name = "Remotos"
 
-local comprarVelocidad = Instance.new("RemoteFunction")
-comprarVelocidad.Name = "ComprarVelocidad"
-comprarVelocidad.Parent = carpeta
+local function crear(clase: string, nombre: string): any
+	local remoto = Instance.new(clase)
+	remoto.Name = nombre
+	remoto.Parent = carpeta
+	return remoto
+end
 
-local efecto = Instance.new("RemoteEvent")
-efecto.Name = "Efecto"
-efecto.Parent = carpeta
+local Remotos = {
+	ComprarVelocidad = crear("RemoteFunction", "ComprarVelocidad") :: RemoteFunction,
+	ComprarSalto = crear("RemoteFunction", "ComprarSalto") :: RemoteFunction,
+	ComprarGravityCoil = crear("RemoteFunction", "ComprarGravityCoil") :: RemoteFunction,
+	ComprarDash = crear("RemoteFunction", "ComprarDash") :: RemoteFunction,
+	Efecto = crear("RemoteEvent", "Efecto") :: RemoteEvent,
+}
 
 carpeta.Parent = ReplicatedStorage
 
-return {
-	ComprarVelocidad = comprarVelocidad,
-	Efecto = efecto,
-}
+return Remotos
